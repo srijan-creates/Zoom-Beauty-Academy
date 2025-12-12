@@ -1,0 +1,72 @@
+@import url('https://fonts.googleapis.com/css2?family=Poppins:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,100;1,200;1,300;1,400;1,500;1,600;1,700;1,800;1,900&display=swap');
+@import "tailwindcss";
+
+@theme {
+  --color-primary: #EC008C;
+  --color-secondary: #A80063;
+  --font-display: "Poppins", sans-serif;
+}
+
+@layer components {
+  .btn-secondary {
+    @apply cursor-pointer max-w-fit px-4 py-2 bg-green-700 hover:bg-black hover:text-white transition-all duration-300;
+  }
+
+  .btn{
+    @apply w-fit md:w-fit px-6 py-3 bg-primary text-white font-semibold rounded-md hover:bg-secondary transition cursor-pointer
+  }
+
+  .vertical-timeline::before {
+    @apply bg-blue-500;
+    width: 4px;
+    left: 18px;
+  }
+}
+
+@keyframes slideInFromLeft {
+  from {
+    transform: translateX(-100%);
+    opacity: 0;
+  }
+  to {
+    transform: translateX(0);
+    opacity: 1;
+  }
+}
+
+.left {
+  animation: slideInFromLeft 1s ease-in forwards;
+}
+
+
+@keyframes slideInFromRight {
+  from {
+    transform: translateX(100%);
+    opacity: 0;
+  }
+  to {
+    transform: translateX(0);
+    opacity: 1;
+  }
+}
+
+.right{
+  animation: slideInFromRight 1s ease-in forwards;
+}
+
+
+.fade-in {
+  opacity: 1;
+  transition: opacity 1s ease-in;
+}
+
+.fade-hidden {
+  opacity: 0;
+}
+
+
+.vertical-timeline::before {
+  height: 100% !important;
+  width: 5px !important;
+  background: #e91e63 !important;
+}

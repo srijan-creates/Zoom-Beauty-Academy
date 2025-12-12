@@ -1,0 +1,12 @@
+export {default as Navbar} from '../components/Navbar/Navbar';
+export{default as Hero} from "../components/Hero/Hero";
+export {default as About} from "../components/About/About";
+export {default as Course} from "../components/Course/Course";
+export {default as ScrollOnTopReload} from "../components/ScrollToTop/ScrollToTop";
+export {default as BeautyServices} from "../components/BeautyServices/BeautyServices";
+export {default as Awards} from "../components/Awards/Awards";
+export {default as Affiliation} from "../components/Affilation/Affilation";
+export {default as StudentsAchievement} from "../components/StudentsAchievement/StudentsAchievement";
+export {default as Testimonials} from "../components/Testimonials/Testimonials";
+export {default as Footer} from "../components/Footer/Footer";
+export {default as Whatsapp} from "../components/Whatsapp/Whatsapp";
