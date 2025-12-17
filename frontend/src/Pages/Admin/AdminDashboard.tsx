@@ -1,5 +1,5 @@
-import React, { useState, useEffect } from 'react';
-import { Typography, Grid, Box } from '@mui/material';
+import { useState, useEffect } from 'react';
+import { Typography, Box } from '@mui/material';
 import { 
   MdMiscellaneousServices, 
   MdSchool, 
@@ -139,61 +139,49 @@ const AdminDashboard = () => {
         </Box>
 
         {/* KPI Cards */}
-        <Grid container spacing={3} sx={{ mb: 5 }}>
-          <Grid item xs={12} sm={6} md={3}>
-            <StatCard title="Services" value={stats.services} icon={MdMiscellaneousServices} color="#EC008C" />
-          </Grid>
-          <Grid item xs={12} sm={6} md={3}>
-              <StatCard title="Courses" value={stats.courses} icon={MdSchool} color="#A80063" />
-          </Grid>
-          <Grid item xs={12} sm={6} md={3}>
-              <StatCard title="Blogs" value={stats.blogs} icon={MdArticle} color="#1565C0" />
-          </Grid>
-          <Grid item xs={12} sm={6} md={3}>
-              <StatCard title="Gallery Items" value={stats.gallery} icon={MdPhotoLibrary} color="#7B1FA2" />
-          </Grid>
-        </Grid>
+        <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: 'repeat(2, 1fr)', md: 'repeat(4, 1fr)' }, gap: 3, mb: 5 }}>
+          <StatCard title="Services" value={stats.services} icon={MdMiscellaneousServices} color="#EC008C" />
+          <StatCard title="Courses" value={stats.courses} icon={MdSchool} color="#A80063" />
+          <StatCard title="Blogs" value={stats.blogs} icon={MdArticle} color="#1565C0" />
+          <StatCard title="Gallery Items" value={stats.gallery} icon={MdPhotoLibrary} color="#7B1FA2" />
+        </Box>
 
         {/* Charts Section */}
         {/* Charts Section */}
-        <Grid container spacing={3}>
-          <Grid item xs={12} md={8}>
-              <Box 
-                sx={{ 
-                  p: 4, 
-                  bgcolor: 'background.paper', 
-                  borderRadius: 4, 
-                  border: '1px solid',
-                  borderColor: 'divider',
-                  height: '100%'
-                }}
-              >
-                  <Typography variant="h6" sx={{ mb: 3, fontWeight: 700, color: 'text.secondary' }}>Content Statistics</Typography>
-                  <Bar options={options} data={barData} />
-              </Box>
-          </Grid>
-          <Grid item xs={12} md={4}>
-              <Box 
-                sx={{ 
-                  p: 4, 
-                  bgcolor: 'background.paper', 
-                  borderRadius: 4, 
-                  border: '1px solid',
-                  borderColor: 'divider',
-                  height: '100%', 
-                  display: 'flex', 
-                  flexDirection: 'column', 
-                  alignItems: 'center', 
-                  justifyContent: 'center' 
-                }}
-              >
-                   <Typography variant="h6" sx={{ mb: 3, fontWeight: 700, color: 'text.secondary' }}>Composition</Typography>
-                   <Box sx={{ width: '100%', maxWidth: 300 }}>
-                      <Doughnut data={doughnutData} />
-                   </Box>
-              </Box>
-          </Grid>
-        </Grid>
+        <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: '2fr 1fr' }, gap: 3 }}>
+          <Box 
+            sx={{ 
+              p: 4, 
+              bgcolor: 'background.paper', 
+              borderRadius: 4, 
+              border: '1px solid',
+              borderColor: 'divider',
+              height: '100%'
+            }}
+          >
+              <Typography variant="h6" sx={{ mb: 3, fontWeight: 700, color: 'text.secondary' }}>Content Statistics</Typography>
+              <Bar options={options} data={barData} />
+          </Box>
+          <Box 
+            sx={{ 
+              p: 4, 
+              bgcolor: 'background.paper', 
+              borderRadius: 4, 
+              border: '1px solid',
+              borderColor: 'divider',
+              height: '100%', 
+              display: 'flex', 
+              flexDirection: 'column', 
+              alignItems: 'center', 
+              justifyContent: 'center' 
+            }}
+          >
+               <Typography variant="h6" sx={{ mb: 3, fontWeight: 700, color: 'text.secondary' }}>Composition</Typography>
+               <Box sx={{ width: '100%', maxWidth: 300 }}>
+                  <Doughnut data={doughnutData} />
+               </Box>
+          </Box>
+        </Box>
       </Box>
     </div>
   );

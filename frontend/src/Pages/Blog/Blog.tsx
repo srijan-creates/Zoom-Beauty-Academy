@@ -23,7 +23,7 @@ const Blog = () => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
-  const handleChangePage = (event: React.ChangeEvent<unknown>, value: number) => {
+  const handleChangePage = (_event: React.ChangeEvent<unknown>, value: number) => {
     setPage(value);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };

@@ -5,7 +5,6 @@ import PageHero from "../../components/PageHero/PageHero";
 import Accordion from "./Accordion";
 import api from "../../utils/axios";
 import { MdSchool, MdAccessTime } from "react-icons/md";
-import Loading from "../../components/Loading/Loading";
 
 const description = (
   <>

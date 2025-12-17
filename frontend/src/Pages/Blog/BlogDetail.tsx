@@ -5,7 +5,6 @@ import Loading from "../../components/Loading/Loading";
 import { 
   MdArrowBack, 
   MdCalendarToday, 
-  MdPerson, 
   MdAccessTime, 
   MdShare,
   MdFacebook,

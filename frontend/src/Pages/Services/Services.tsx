@@ -21,7 +21,7 @@ const Services = () => {
   const [services, setServices] = useState<Service[]>([]);
   const [page, setPage] = useState(1);
 
-  const handleChangePage = (event: React.ChangeEvent<unknown>, value: number) => {
+  const handleChangePage = (_event: React.ChangeEvent<unknown>, value: number) => {
     setPage(value);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };

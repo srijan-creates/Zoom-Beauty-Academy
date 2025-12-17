@@ -29,7 +29,7 @@ const Courses = () => {
   const [enrolling, setEnrolling] = useState<string | null>(null);
   const navigate = useNavigate();
 
-  const handleChangePage = (event: React.ChangeEvent<unknown>, value: number) => {
+  const handleChangePage = (_event: React.ChangeEvent<unknown>, value: number) => {
     setPage(value);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
