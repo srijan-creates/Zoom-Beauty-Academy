@@ -13,6 +13,7 @@ export {default as BookingForm} from "../Pages/BookingForm/BookingForm";
 export {default as PrivacyPolicy} from "../Pages/Privacy/Privacy";
 export {default as Shop} from "../Pages/Shop/Shop";
 export {default as Blog} from "../Pages/Blog/Blog";
+export {default as BlogDetail} from "../Pages/Blog/BlogDetail";
 export {default as Cart} from "../Pages/Cart/Cart";
 export {default as Gallery} from "../Pages/Gallery/Gallery";
 export {default as Branch} from "../Pages/Branch/Branch";

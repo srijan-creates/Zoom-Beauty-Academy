@@ -1,8 +1,10 @@
 import { useState, useEffect } from "react";
-import { useParams, Link } from "react-router-dom";
+import { useParams, Link, useNavigate } from "react-router-dom";
 import { aboutImg, CloudyImg } from "../../constants/images";
 import PageHero from "../../components/PageHero/PageHero";
 import api from "../../utils/axios";
+import { toast, ToastContainer } from 'react-toastify';
+import 'react-toastify/dist/ReactToastify.css';
 
 interface Course {
   _id: string;
@@ -17,6 +19,8 @@ const CourseDetail = () => {
   const [course, setCourse] = useState<Course | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [enrolling, setEnrolling] = useState(false);
+  const navigate = useNavigate();
 
   useEffect(() => {
     const fetchCourse = async () => {
@@ -38,6 +42,44 @@ const CourseDetail = () => {
     if (id) fetchCourse();
   }, [id]);
 
+  const handleEnroll = async () => {
+    if (!course) return;
+
+    const token = localStorage.getItem("token");
+    const user = localStorage.getItem("user");
+
+    if (!token || !user) {
+      toast.error("Please login to enroll in courses");
+      setTimeout(() => navigate("/login"), 1500);
+      return;
+    }
+
+    try {
+      const parsedUser = JSON.parse(user);
+      if (parsedUser.role === "admin") {
+        toast.warning("Admins cannot enroll in courses");
+        return;
+      }
+    } catch (error) {
+      console.error("Error parsing user:", error);
+      toast.error("Authentication error");
+      return;
+    }
+
+    setEnrolling(true);
+    try {
+      const response = await api.post("/enrollment/enroll", { courseId: course._id });
+      if (response.data.success) {
+        toast.success(`Successfully enrolled in ${course.title}!`);
+      }
+    } catch (err: any) {
+      const message = err.response?.data?.message || "Enrollment failed";
+      toast.error(message);
+    } finally {
+      setEnrolling(false);
+    }
+  };
+
   if (loading) return <div className="text-center py-20">Loading...</div>;
   if (error || !course) return <div className="text-center py-20 text-red-500">{error || "Course not found"}</div>;
 
@@ -58,15 +100,22 @@ const CourseDetail = () => {
               <p><strong>Duration:</strong> {course.period}</p>
               <p><strong>Sessions:</strong> {course.numberOfSessions}</p>
             </div>
-            <Link to="/courses" className="inline-block bg-primary text-white px-6 py-2 rounded hover:bg-secondary transition">
-              Back to Courses
-            </Link>
-            <Link to="/enroll" className="inline-block ml-4 border border-primary text-primary px-6 py-2 rounded hover:bg-primary hover:text-white transition">
-              Enroll Now
-            </Link>
+            <div className="flex gap-3">
+              <Link to="/courses" className="inline-block bg-gray-200 text-gray-700 px-6 py-2 rounded hover:bg-gray-300 transition">
+                Back to Courses
+              </Link>
+              <button 
+                onClick={handleEnroll}
+                disabled={enrolling}
+                className="inline-block bg-primary text-white px-6 py-2 rounded hover:bg-primary/90 transition disabled:opacity-50 disabled:cursor-not-allowed"
+              >
+                {enrolling ? "Enrolling..." : "Enroll Now"}
+              </button>
+            </div>
           </div>
         </div>
       </section>
+      <ToastContainer position="top-right" autoClose={3000} />
     </>
   );
 };

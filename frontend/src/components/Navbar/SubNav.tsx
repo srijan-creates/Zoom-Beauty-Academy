@@ -1,25 +1,28 @@
 import { Link, useNavigate } from "react-router-dom";
 import { SubNavMail, SubNavPhone } from "../../constants/SubNavlinks";
 import { useState } from "react";
+import { useDispatch, useSelector } from "react-redux";
+import { logout } from "../../redux/userSlice";
+import type { RootState } from "../../redux/store";
 
 const SubNav = () => {
+  const dispatch = useDispatch();
   const navigate = useNavigate();
   const [showConfirm, setShowConfirm] = useState(false);
 
-  const isLoggedIn = !!localStorage.getItem("token");
+  // Use Redux state for consistency
+  const isLoggedIn = useSelector((state: RootState) => state.user.isAuthenticated);
 
   const handleLogout = () => {
-    localStorage.removeItem("token");
-    localStorage.removeItem("user");
-    setShowConfirm(false); // Close modal first
-    navigate("/login", { replace: true }); // Optional: replace history
+    dispatch(logout()); // Dispatch Redux action
+    setShowConfirm(false); 
+    navigate("/login", { replace: true }); 
   };
 
   const handleCancelLogout = () => {
     setShowConfirm(false);
   };
 
-  // Close modal when clicking outside
   const handleBackdropClick = (e: React.MouseEvent<HTMLDivElement>) => {
     if (e.target === e.currentTarget) {
       setShowConfirm(false);
@@ -63,6 +66,15 @@ const SubNav = () => {
 
           {/* Auth & Actions */}
           <div className="flex items-center gap-6">
+            {isLoggedIn && (
+              <Link
+                to="/my-enrollments"
+                className="hover:text-black hover:underline transition-colors"
+              >
+                My Enrollments
+              </Link>
+            )}
+            
             {isLoggedIn ? (
               <button
                 onClick={() => setShowConfirm(true)}

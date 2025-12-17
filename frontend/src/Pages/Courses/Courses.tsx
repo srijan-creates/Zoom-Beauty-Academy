@@ -2,9 +2,10 @@ import { useState, useEffect } from "react";
 import { IoSearch } from "react-icons/io5";
 import { aboutImg, CloudyImg } from "../../constants/images";
 import PageHero from "../../components/PageHero/PageHero";
-import { BiChevronRight } from "react-icons/bi";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import api from "../../utils/axios";
+import { toast, ToastContainer } from 'react-toastify';
+import 'react-toastify/dist/ReactToastify.css';
 
 import { Pagination } from '@mui/material';
 
@@ -14,6 +15,7 @@ interface Course {
   price: number;
   numberOfSessions: string;
   period: string;
+  imageURL: string;
 }
 
 const ITEMS_PER_PAGE = 6;
@@ -24,6 +26,8 @@ const Courses = () => {
   const [error, setError] = useState("");
   const [searchTerm, setSearchTerm] = useState("");
   const [page, setPage] = useState(1);
+  const [enrolling, setEnrolling] = useState<string | null>(null);
+  const navigate = useNavigate();
 
   const handleChangePage = (event: React.ChangeEvent<unknown>, value: number) => {
     setPage(value);
@@ -53,6 +57,42 @@ const Courses = () => {
   const filteredCourses = courses.filter((course) =>
     course.title.toLowerCase().includes(searchTerm.toLowerCase())
   );
+
+  const handleEnroll = async (courseId: string, courseTitle: string) => {
+    const token = localStorage.getItem("token");
+    const user = localStorage.getItem("user");
+
+    if (!token || !user) {
+      toast.error("Please login to enroll in courses");
+      setTimeout(() => navigate("/login"), 1500);
+      return;
+    }
+
+    try {
+      const parsedUser = JSON.parse(user);
+      if (parsedUser.role === "admin") {
+        toast.warning("Admins cannot enroll in courses");
+        return;
+      }
+    } catch (error) {
+      console.error("Error parsing user:", error);
+      toast.error("Authentication error");
+      return;
+    }
+
+    setEnrolling(courseId);
+    try {
+      const response = await api.post("/enrollment/enroll", { courseId });
+      if (response.data.success) {
+        toast.success(`Successfully enrolled in ${courseTitle}!`);
+      }
+    } catch (err: any) {
+      const message = err.response?.data?.message || "Enrollment failed";
+      toast.error(message);
+    } finally {
+      setEnrolling(null);
+    }
+  };
 
   return (
     <>
@@ -106,9 +146,9 @@ const Courses = () => {
               filteredCourses
                 .slice((page - 1) * ITEMS_PER_PAGE, page * ITEMS_PER_PAGE)
                 .map((course) => (
-                <div key={course._id} className="bg-gray-100 p-5 rounded shadow">
+                <div key={course._id} className="bg-gray-100 p-5 rounded shadow hover:shadow-lg transition-shadow duration-300">
                   <img
-                    src={aboutImg}
+                    src={course.imageURL || aboutImg}
                     alt={course.title}
                     className="w-full h-52 object-cover rounded mb-4"
                   />
@@ -117,19 +157,27 @@ const Courses = () => {
                   </p>
                   <h2 className="text-xl font-semibold mb-2">{course.title}</h2>
                   <p className="text-sm text-gray-700 mb-4">
-                    Price: Rs. {course.price} | Sessions: {course.numberOfSessions}
+                    Price: Rs. {course.price.toLocaleString()} | Sessions: {course.numberOfSessions}
                   </p>
-                  <Link
-                    to={`/courses/${course._id}`} 
-                    className="flex max-w-fit items-center gap-1 border border-primary text-primary px-3 py-1 rounded-md hover:bg-primary hover:text-white transition"
-                  >
-                    Course Detail
-                    <BiChevronRight />
-                  </Link>
+                  <div className="flex gap-2 mt-4">
+                    <Link
+                      to={`/courses/${course._id}`} 
+                      className="flex-1 text-center border border-primary text-primary px-3 py-2 rounded-md hover:bg-primary hover:text-white transition"
+                    >
+                      View Details
+                    </Link>
+                    <button
+                      onClick={() => handleEnroll(course._id, course.title)}
+                      disabled={enrolling === course._id}
+                      className="flex-1 bg-primary text-white px-3 py-2 rounded-md hover:bg-primary/90 transition disabled:opacity-50 disabled:cursor-not-allowed"
+                    >
+                      {enrolling === course._id ? "Enrolling..." : "Enroll Now"}
+                    </button>
+                  </div>
                 </div>
               ))
             ) : (
-              <p className="text-center col-span-2">No courses found matching your search.</p>
+              <p className="text-center col-span-2 text-gray-500">No courses found matching your search.</p>
             )}
           </div>
         )}
@@ -142,11 +190,13 @@ const Courses = () => {
               page={page} 
               onChange={handleChangePage} 
               color="primary" 
+              size="large"
             />
           </div>
         )}
 
       </section>
+      <ToastContainer position="top-right" autoClose={3000} />
     </>
   );
 };

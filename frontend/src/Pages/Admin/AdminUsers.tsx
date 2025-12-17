@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import toast from 'react-hot-toast';
 import { 
   Box, Typography, Table, TableBody, TableCell, TableContainer, 
   TableHead, TableRow, Paper, Chip, Switch, FormControlLabel,
@@ -84,7 +85,7 @@ const AdminUsers = () => {
       await api.put(`/auth/update-role/${selectedUser.id}`, { role: newRole });
       fetchUsers();
     } catch (error) {
-      alert("Failed to update role");
+      toast.error("Failed to update role");
       setLoading(false);
     } finally {
       setSelectedUser(null);

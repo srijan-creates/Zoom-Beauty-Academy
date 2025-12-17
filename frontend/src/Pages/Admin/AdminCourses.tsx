@@ -7,6 +7,8 @@ import {
 import { MdDelete, MdAdd, MdEdit } from 'react-icons/md';
 import api from '../../utils/axios';
 import Loading from '../../components/Loading/Loading';
+import toast from 'react-hot-toast';
+import ConfirmationModal from '../../components/ConfirmationModal';
 
 interface Course {
   _id: string;
@@ -32,6 +34,10 @@ const AdminCourses = () => {
     numberOfSessions: '',
     imageURL: ''
   });
+
+  // Delete Confirmation State
+  const [deleteId, setDeleteId] = useState<string | null>(null);
+  const [showDeleteModal, setShowDeleteModal] = useState(false);
 
   const fetchCourses = async () => {
     try {
@@ -64,17 +70,26 @@ const AdminCourses = () => {
     setPage(0);
   };
 
-  const handleDelete = async (id: string) => {
-    if (window.confirm("Are you sure you want to delete this course?")) {
-      try {
-        setLoading(true);
-        await api.delete(`/course/${id}`);
-        fetchCourses();
-      } catch (error) {
-        console.error("Error deleting course", error);
-        alert("Failed to delete course");
-        setLoading(false);
-      }
+  const handleDeleteClick = (id: string) => {
+    setDeleteId(id);
+    setShowDeleteModal(true);
+  };
+
+  const confirmDelete = async () => {
+    if (!deleteId) return;
+
+    try {
+      setLoading(true);
+      await api.delete(`/course/${deleteId}`);
+      toast.success("Course deleted successfully");
+      fetchCourses();
+    } catch (error) {
+      console.error("Error deleting course", error);
+      toast.error("Failed to delete course");
+      setLoading(false);
+    } finally {
+      setShowDeleteModal(false);
+      setDeleteId(null);
     }
   };
 
@@ -121,12 +136,13 @@ const AdminCourses = () => {
         }
 
         if(response.data.success) {
+            toast.success(editId ? "Course updated successfully" : "Course added successfully");
             handleClose();
             fetchCourses();
         }
     } catch (error) {
         console.error("Error adding course", error);
-        alert(editId ? "Failed to update course" : "Failed to add course");
+        toast.error(editId ? "Failed to update course" : "Failed to add course");
         setLoading(false);
     }
   };
@@ -178,7 +194,7 @@ const AdminCourses = () => {
                 <TableCell>{course.numberOfSessions}</TableCell>
                 <TableCell>
                   <IconButton color="primary" onClick={() => handleEdit(course)}><MdEdit /></IconButton>
-                  <IconButton color="error" onClick={() => handleDelete(course._id)}><MdDelete /></IconButton>
+                  <IconButton color="error" onClick={() => handleDeleteClick(course._id)}><MdDelete /></IconButton>
                 </TableCell>
               </TableRow>
             ))}
@@ -222,6 +238,14 @@ const AdminCourses = () => {
             <Button onClick={handleSubmit} variant="contained">{editId ? "Update" : "Add"}</Button>
         </DialogActions>
       </Dialog>
+      
+      <ConfirmationModal
+        isOpen={showDeleteModal}
+        onClose={() => setShowDeleteModal(false)}
+        onConfirm={confirmDelete}
+        title="Delete Course"
+        message="Are you sure you want to delete this course? This action cannot be undone."
+      />
       </Box>
     </div>
   );

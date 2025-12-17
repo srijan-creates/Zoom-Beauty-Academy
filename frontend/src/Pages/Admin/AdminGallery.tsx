@@ -7,6 +7,8 @@ import {
 import { MdDelete, MdAdd, MdEdit } from 'react-icons/md';
 import api from '../../utils/axios';
 import Loading from '../../components/Loading/Loading';
+import toast from 'react-hot-toast';
+import ConfirmationModal from '../../components/ConfirmationModal';
 
 interface GalleryItem {
   _id: string;
@@ -26,6 +28,10 @@ const AdminGallery = () => {
     imageUrl: '',
     imageAlt: '',
   });
+
+  // Delete Confirmation State
+  const [deleteId, setDeleteId] = useState<string | null>(null);
+  const [showDeleteModal, setShowDeleteModal] = useState(false);
 
   const fetchGallery = async () => {
     try {
@@ -58,16 +64,25 @@ const AdminGallery = () => {
     setPage(0);
   };
 
-  const handleDelete = async (id: string) => {
-    if (window.confirm("Delete this image?")) {
-      try {
-        setLoading(true);
-        await api.delete(`/gallery/${id}`);
-        fetchGallery();
-      } catch (error) {
-        alert("Failed to delete image");
-        setLoading(false);
-      }
+  const handleDeleteClick = (id: string) => {
+    setDeleteId(id);
+    setShowDeleteModal(true);
+  };
+
+  const confirmDelete = async () => {
+    if (!deleteId) return;
+
+    try {
+      setLoading(true);
+      await api.delete(`/gallery/${deleteId}`);
+      toast.success("Image deleted successfully");
+      fetchGallery();
+    } catch (error) {
+      toast.error("Failed to delete image");
+      setLoading(false);
+    } finally {
+      setShowDeleteModal(false);
+      setDeleteId(null);
     }
   };
 
@@ -103,7 +118,7 @@ const AdminGallery = () => {
             });
         } else {
              if (!imageFile) {
-                alert("Please select an image");
+                toast.error("Please select an image");
                 setLoading(false);
                 return;
             }
@@ -113,12 +128,13 @@ const AdminGallery = () => {
         }
 
         if(response.data.success) {
+            toast.success(editId ? "Image updated successfully" : "Image added successfully");
             handleClose();
             fetchGallery();
         }
     } catch (error) {
         console.error(error);
-        alert(editId ? "Failed to update image" : "Failed to add image");
+        toast.error(editId ? "Failed to update image" : "Failed to add image");
         setLoading(false);
     }
   };
@@ -161,7 +177,7 @@ const AdminGallery = () => {
                 <TableCell>{item.imageAlt || "No description"}</TableCell>
                 <TableCell>
                   <IconButton color="primary" onClick={() => handleEdit(item)}><MdEdit /></IconButton>
-                  <IconButton color="error" onClick={() => handleDelete(item._id)}><MdDelete /></IconButton>
+                  <IconButton color="error" onClick={() => handleDeleteClick(item._id)}><MdDelete /></IconButton>
                 </TableCell>
               </TableRow>
             ))}
@@ -202,6 +218,14 @@ const AdminGallery = () => {
             <Button onClick={handleSubmit} variant="contained">{editId ? "Update" : "Add"}</Button>
         </DialogActions>
       </Dialog>
+
+      <ConfirmationModal
+        isOpen={showDeleteModal}
+        onClose={() => setShowDeleteModal(false)}
+        onConfirm={confirmDelete}
+        title="Delete Image"
+        message="Are you sure you want to delete this image? This action cannot be undone."
+      />
       </Box>
     </div>
   );

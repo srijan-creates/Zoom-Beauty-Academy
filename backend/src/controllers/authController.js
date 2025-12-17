@@ -26,10 +26,12 @@ async function register(req, res) {
       });
     }
 
-    if (password.length < 6) {
+    // Strong password validation
+    const passwordRegex = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]{8,}$/;
+    if (!passwordRegex.test(password)) {
       return res.status(400).json({
         success: false,
-        message: "Password must be at least 6 characters",
+        message: "Password must be at least 8 characters and contain uppercase, lowercase, number, and special character (@$!%*?&)",
       });
     }
 
@@ -107,7 +109,6 @@ async function verifyUser(req, res) {
     user.isVerified = true;
     await user.save();
 
-    // Generate a new login token for immediate use if needed, or just return success
     const loginToken = await generateJWT({ id: user._id, email: user.email, role: user.role });
 
     return res.status(200).json({

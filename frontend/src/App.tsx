@@ -2,7 +2,6 @@ import { Routes, Route } from "react-router-dom";
 import "./App.css";
 import {
   AboutPage,
-  Blog,
   BookingForm,
   Branch,
   Career,
@@ -18,6 +17,8 @@ import {
   SuccessStories,
   Why,
 } from "./constants/PageIndex";
+import Blog from "./Pages/Blog/Blog";
+import BlogDetail from "./Pages/Blog/BlogDetail";
 import Courses from "./Pages/Courses/Courses";
 import FullBeautyCourse from "./Pages/FullBeautyCourse/FullBeautyCourse";
 import Services from "./Pages/Services/Services";
@@ -31,10 +32,12 @@ import AdminBlog from "./Pages/Admin/AdminBlog";
 import AdminGallery from "./Pages/Admin/AdminGallery";
 import AdminBookings from "./Pages/Admin/AdminBookings";
 import AdminUsers from "./Pages/Admin/AdminUsers";
+import AdminEnrollments from "./Pages/Admin/AdminEnrollments";
 import CourseDetail from "./Pages/CourseDetail/CourseDetail";
 import Verification from "./Pages/Verification/Verification";
 import ResendVerification from "./Pages/Resend/Resend";
 import Unauthorized from "./Pages/Unauthorized/Unauthorized";
+import MyEnrollments from "./Pages/MyEnrollments/MyEnrollments";
 
 import PublicLayout from "./Layouts/PublicLayout";
 import ProtectedRoute from "./components/ProtectedRoute";
@@ -64,6 +67,7 @@ function App() {
         <Route path="/privacy-policy" element={<Privacy />} />
         <Route path="/shop" element={<Shop />} />
         <Route path="/blog" element={<Blog />} />
+        <Route path="/blog/:id" element={<BlogDetail />} />
         <Route path="/cart" element={<Cart />} />
         <Route path="/gallery" element={<Gallery />} />
         <Route path="/branch" element={<Branch />} />
@@ -75,6 +79,7 @@ function App() {
       <Route element={<ProtectedRoute />}>
         <Route element={<PublicLayout />}>
           <Route path="/enroll" element={<EnrollPage />} />
+          <Route path="/my-enrollments" element={<MyEnrollments />} />
         </Route>
       </Route>
       
@@ -88,6 +93,7 @@ function App() {
           <Route path="gallery" element={<AdminGallery />} />
           <Route path="bookings" element={<AdminBookings />} />
           <Route path="users" element={<AdminUsers />} />
+          <Route path="enrollments" element={<AdminEnrollments />} />
         </Route>
       </Route>
     </Routes>

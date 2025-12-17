@@ -28,7 +28,15 @@ async function authMiddleware(req, res, next) {
             });
         }
 
-        req.user = user;  
+        // Check if user email is verified
+        if (!user.isVerified) {
+            return res.status(403).json({
+                success: false,
+                message: "Please verify your email before accessing this resource. Check your inbox for the verification link."
+            });
+        }
+
+        req.user = user;
         next();
 
     } catch (error) {

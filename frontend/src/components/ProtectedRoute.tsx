@@ -1,28 +1,18 @@
 import { Navigate, Outlet } from "react-router-dom";
+import { useSelector } from "react-redux";
+import type { RootState } from "../redux/store";
 
 const ProtectedRoute = () => {
-  const token = localStorage.getItem("token");
-  const user = localStorage.getItem("user");
+  const { isAuthenticated, user } = useSelector((state: RootState) => state.user);
 
-  // If not authenticated, redirect to login
-  if (!token || !user) {
+  if (!isAuthenticated || !user) {
     return <Navigate to="/login" replace />;
   }
 
-  // Parse user and check if they're an admin
-  try {
-    const parsedUser = JSON.parse(user);
-    
-    // If user is admin, redirect to admin dashboard
-    if (parsedUser.role === "admin") {
-      return <Navigate to="/admin" replace />;
-    }
-  } catch (error) {
-    console.error("Error parsing user data:", error);
-    return <Navigate to="/login" replace />;
+  if (user.role === "admin") {
+    return <Navigate to="/admin" replace />;
   }
 
-  // User is authenticated and not admin, allow access
   return <Outlet />;
 };
 

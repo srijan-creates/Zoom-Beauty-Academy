@@ -1,6 +1,7 @@
 import axios from "axios";
 import { useState, useEffect } from "react";
 import { Link, useNavigate } from "react-router-dom";
+import toast from "react-hot-toast";
 
 const RegForm = () => {
   const navigate = useNavigate();
@@ -13,9 +14,9 @@ const RegForm = () => {
     confirmPassword: "",
   });
 
-  const [error, setError] = useState("");
-  const [success, setSuccess] = useState("");
   const [loading, setLoading] = useState(false);
+  const [emailError, setEmailError] = useState("");
+  const [passwordStrength, setPasswordStrength] = useState({ score: 0, message: "", color: "" });
 
   // Check if user is already logged in
   useEffect(() => {
@@ -37,8 +38,42 @@ const RegForm = () => {
     }
   }, [navigate]);
 
+  const validateEmail = (email: string) => {
+    const regex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    return regex.test(email);
+  };
+
+  const checkPasswordStrength = (password: string) => {
+    let score = 0;
+    if (password.length >= 8) score++;
+    if (/[a-z]/.test(password)) score++;
+    if (/[A-Z]/.test(password)) score++;
+    if (/\d/.test(password)) score++;
+    if (/[@$!%*?&]/.test(password)) score++;
+
+    if (score === 0) return { score: 0, message: "", color: "" };
+    if (score <= 2) return { score: 1, message: "Weak", color: "text-red-500" };
+    if (score <= 4) return { score: 2, message: "Medium", color: "text-yellow-500" };
+    return { score: 3, message: "Strong", color: "text-green-500" };
+  };
+
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    setFormData({ ...formData, [e.target.name]: e.target.value });
+    const { name, value } = e.target;
+    setFormData({ ...formData, [name]: value });
+
+    // Email validation
+    if (name === "email") {
+      if (value && !validateEmail(value)) {
+        setEmailError("Invalid email format");
+      } else {
+        setEmailError("");
+      }
+    }
+
+    // Password strength check
+    if (name === "password") {
+      setPasswordStrength(checkPasswordStrength(value));
+    }
   };
 
   const handlePhoneChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -48,27 +83,32 @@ const RegForm = () => {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    setError("");
-    setSuccess("");
     setLoading(true);
 
     const { name, email, phone, password, confirmPassword } = formData;
 
     // Frontend validation
     if (!name || !email || !phone || !password) {
-      setError("All fields are required.");
+      toast.error("All fields are required.");
+      setLoading(false);
+      return;
+    }
+
+    if (!validateEmail(email)) {
+      toast.error("Please enter a valid email address.");
       setLoading(false);
       return;
     }
 
     if (password !== confirmPassword) {
-      setError("Passwords do not match.");
+      toast.error("Passwords do not match.");
       setLoading(false);
       return;
     }
 
-    if (password.length < 6) {
-      setError("Password must be at least 6 characters long.");
+    const passwordRegex = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]{8,}$/;
+    if (!passwordRegex.test(password)) {
+      toast.error("Password must be at least 8 characters and contain uppercase, lowercase, number, and special character.");
       setLoading(false);
       return;
     }
@@ -88,17 +128,17 @@ const RegForm = () => {
       );
 
       if (response.data.success) {
-        setSuccess("Registration successful! Please check your email to verify your account.");
+        toast.success("Registration successful! Please check your email to verify your account.");
         setTimeout(() => navigate("/login"), 4000);
       } else {
-        setError(response.data.message || "Registration failed.");
+        toast.error(response.data.message || "Registration failed.");
       }
     } catch (err: any) {
       const message =
         err.response?.data?.message ||
         err.message ||
         "Something went wrong. Please try again.";
-      setError(message);
+      toast.error(message);
     } finally {
       setLoading(false);
     }
@@ -112,17 +152,6 @@ const RegForm = () => {
             Create Your Account
           </h2>
 
-          {error && (
-            <p className="text-red-600 bg-red-50 border border-red-200 rounded-lg p-4 text-center mb-6">
-              {error}
-            </p>
-          )}
-
-          {success && (
-            <p className="text-green-600 bg-green-50 border border-green-200 rounded-lg p-4 text-center mb-6">
-              {success}
-            </p>
-          )}
 
           <form className="space-y-6" onSubmit={handleSubmit}>
             {/* Full Name */}
@@ -151,6 +180,9 @@ const RegForm = () => {
                 required
                 className="mt-1 block w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary"
               />
+              {emailError && (
+                <p className="text-red-500 text-sm mt-1">{emailError}</p>
+              )}
             </label>
 
             {/* Phone */}
@@ -180,6 +212,27 @@ const RegForm = () => {
                 minLength={6}
                 className="mt-1 block w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary"
               />
+              {passwordStrength.message && (
+                <div className="mt-2">
+                  <div className="flex items-center gap-2">
+                    <div className="flex-1 h-2 bg-gray-200 rounded-full overflow-hidden">
+                      <div 
+                        className={`h-full transition-all ${
+                          passwordStrength.score === 1 ? 'w-1/3 bg-red-500' :
+                          passwordStrength.score === 2 ? 'w-2/3 bg-yellow-500' :
+                          'w-full bg-green-500'
+                        }`}
+                      />
+                    </div>
+                    <span className={`text-sm font-medium ${passwordStrength.color}`}>
+                      {passwordStrength.message}
+                    </span>
+                  </div>
+                  <p className="text-xs text-gray-500 mt-1">
+                    Must contain: 8+ chars, uppercase, lowercase, number, special char (@$!%*?&)
+                  </p>
+                </div>
+              )}
             </label>
 
             {/* Confirm Password */}

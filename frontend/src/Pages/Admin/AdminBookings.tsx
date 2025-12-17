@@ -5,6 +5,8 @@ import {
 } from '@mui/material';
 import { MdDelete } from 'react-icons/md';
 import api from '../../utils/axios';
+import toast from 'react-hot-toast';
+import ConfirmationModal from '../../components/ConfirmationModal';
 
 interface Booking {
   _id: string;
@@ -19,6 +21,10 @@ interface Booking {
 const AdminBookings = () => {
   const [bookings, setBookings] = useState<Booking[]>([]);
   const [loading, setLoading] = useState(true);
+
+  // Delete Confirmation State
+  const [deleteId, setDeleteId] = useState<string | null>(null);
+  const [showDeleteModal, setShowDeleteModal] = useState(false);
 
   const fetchBookings = async () => {
     try {
@@ -50,15 +56,24 @@ const AdminBookings = () => {
     setPage(0);
   };
 
-  const handleDelete = async (id: string) => {
-    if (window.confirm("Are you sure you want to delete this booking?")) {
-      try {
-        await api.delete(`/booking/${id}`);
-        fetchBookings();
-      } catch (error) {
-        console.error("Error deleting booking", error);
-        alert("Failed to delete booking");
-      }
+  const handleDeleteClick = (id: string) => {
+    setDeleteId(id);
+    setShowDeleteModal(true);
+  };
+
+  const confirmDelete = async () => {
+    if (!deleteId) return;
+
+    try {
+      await api.delete(`/booking/${deleteId}`);
+      toast.success("Booking deleted successfully");
+      fetchBookings();
+    } catch (error) {
+      console.error("Error deleting booking", error);
+      toast.error("Failed to delete booking");
+    } finally {
+      setShowDeleteModal(false);
+      setDeleteId(null);
     }
   };
 
@@ -91,7 +106,7 @@ const AdminBookings = () => {
                 <TableCell>{booking.bookTime}</TableCell>
                 <TableCell>{booking.numberOfPeople}</TableCell>
                 <TableCell>
-                  <IconButton color="error" onClick={() => handleDelete(booking._id)}><MdDelete /></IconButton>
+                  <IconButton color="error" onClick={() => handleDeleteClick(booking._id)}><MdDelete /></IconButton>
                 </TableCell>
               </TableRow>
             ))}
@@ -107,6 +122,14 @@ const AdminBookings = () => {
           onRowsPerPageChange={handleChangeRowsPerPage}
         />
       </TableContainer>
+
+      <ConfirmationModal
+        isOpen={showDeleteModal}
+        onClose={() => setShowDeleteModal(false)}
+        onConfirm={confirmDelete}
+        title="Delete Booking"
+        message="Are you sure you want to delete this booking? This action cannot be undone."
+      />
       </Box>
     </div>
   );

@@ -2,36 +2,31 @@ import { useState, useEffect } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { FaEye, FaEyeSlash } from "react-icons/fa";
 import axios from "axios";
+import { useDispatch, useSelector } from "react-redux";
+import { login } from "../../redux/userSlice";
+import type { RootState } from "../../redux/store";
+import toast from "react-hot-toast";
 
 const LoginPortal = () => {
   const navigate = useNavigate();
+  const dispatch = useDispatch();
+  const { isAuthenticated, user } = useSelector((state: RootState) => state.user);
+
   const [ifClick, setIfClick] = useState(false);
   const [formData, setFormData] = useState({
     email: "",
     password: "",
   });
-  const [error, setError] = useState("");
-  const [success, setSuccess] = useState("");
 
-  // Check if user is already logged in
   useEffect(() => {
-    const token = localStorage.getItem("token");
-    const user = localStorage.getItem("user");
-
-    if (token && user) {
-      try {
-        const parsedUser = JSON.parse(user);
-        // Redirect based on role
-        if (parsedUser.role === "admin") {
+    if (isAuthenticated && user) {
+        if (user.role === "admin") {
           navigate("/admin", { replace: true });
         } else {
           navigate("/", { replace: true });
         }
-      } catch (error) {
-        console.error("Error parsing user data:", error);
-      }
     }
-  }, [navigate]);
+  }, [isAuthenticated, user, navigate]);
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     setFormData({ ...formData, [e.target.name]: e.target.value });
@@ -39,8 +34,6 @@ const LoginPortal = () => {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    setError("");
-    setSuccess("");
 
     try {
       const response = await axios.post(
@@ -56,18 +49,16 @@ const LoginPortal = () => {
       const data = response.data;
 
       if (data.success) {
-        setSuccess("Login successful!");
+        toast.success("Login successful!");
 
-        // store the token and user
-        localStorage.setItem("token", data.token);
-        localStorage.setItem("user", JSON.stringify(data.user));
+        dispatch(login({ user: data.user, token: data.token }));
 
-        setTimeout(() => navigate(data.user.role === 'admin' ? '/admin' : '/'), 1500);
+        // Navigation will be handled by the useEffect above
       } else {
-        setError(data.message || "Login failed");
+        toast.error(data.message || "Login failed");
       }
     } catch (err: any) {
-      setError(err.response?.data?.message || "Something went wrong");
+      toast.error(err.response?.data?.message || "Something went wrong");
     }
   };
 
@@ -77,8 +68,6 @@ const LoginPortal = () => {
         <h2 className="text-secondary text-2xl font-semibold">
           Login to Your Account
         </h2>
-        {error && <p className="text-red-500 text-center">{error}</p>}
-        {success && <p className="text-green-500 text-center">{success}</p>}
 
         <form className="flex flex-col gap-5" onSubmit={handleSubmit}>
           <label

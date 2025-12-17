@@ -7,6 +7,8 @@ import {
 import { MdDelete, MdAdd, MdEdit } from 'react-icons/md';
 import api from '../../utils/axios';
 import Loading from '../../components/Loading/Loading';
+import toast from 'react-hot-toast';
+import ConfirmationModal from '../../components/ConfirmationModal';
 
 interface BlogPost {
   _id: string;
@@ -29,6 +31,10 @@ const AdminBlog = () => {
     description: '',
     image: ''
   });
+
+  // Delete Confirmation State
+  const [deleteId, setDeleteId] = useState<string | null>(null);
+  const [showDeleteModal, setShowDeleteModal] = useState(false);
 
   const fetchBlogs = async () => {
     try {
@@ -61,16 +67,25 @@ const AdminBlog = () => {
     setPage(0);
   };
 
-  const handleDelete = async (id: string) => {
-    if (window.confirm("Delete this post?")) {
-      try {
-        setLoading(true);
-        await api.delete(`/blog/${id}`);
-        fetchBlogs();
-      } catch (error) {
-        alert("Failed to delete post");
-        setLoading(false);
-      }
+  const handleDeleteClick = (id: string) => {
+    setDeleteId(id);
+    setShowDeleteModal(true);
+  };
+
+  const confirmDelete = async () => {
+    if (!deleteId) return;
+
+    try {
+      setLoading(true);
+      await api.delete(`/blog/${deleteId}`);
+      toast.success("Post deleted successfully");
+      fetchBlogs();
+    } catch (error) {
+      toast.error("Failed to delete post");
+      setLoading(false);
+    } finally {
+      setShowDeleteModal(false);
+      setDeleteId(null);
     }
   };
 
@@ -113,12 +128,13 @@ const AdminBlog = () => {
         }
 
         if(response.data.success) {
+            toast.success(editId ? "Post updated successfully" : "Post added successfully");
             handleClose();
             fetchBlogs();
         }
     } catch (error) {
         console.error(error);
-        alert(editId ? "Failed to update post" : "Failed to add post");
+        toast.error(editId ? "Failed to update post" : "Failed to add post");
         setLoading(false);
     }
   };
@@ -166,7 +182,7 @@ const AdminBlog = () => {
                 <TableCell>{blog.description.substring(0, 50)}...</TableCell>
                 <TableCell>
                   <IconButton color="primary" onClick={() => handleEdit(blog)}><MdEdit /></IconButton>
-                  <IconButton color="error" onClick={() => handleDelete(blog._id)}><MdDelete /></IconButton>
+                  <IconButton color="error" onClick={() => handleDeleteClick(blog._id)}><MdDelete /></IconButton>
                 </TableCell>
               </TableRow>
             ))}
@@ -216,6 +232,14 @@ const AdminBlog = () => {
             <Button onClick={handleSubmit} variant="contained">{editId ? "Update" : "Add"}</Button>
         </DialogActions>
       </Dialog>
+      
+      <ConfirmationModal
+        isOpen={showDeleteModal}
+        onClose={() => setShowDeleteModal(false)}
+        onConfirm={confirmDelete}
+        title="Delete Post"
+        message="Are you sure you want to delete this post? This action cannot be undone."
+      />
       </Box>
     </div>
   );

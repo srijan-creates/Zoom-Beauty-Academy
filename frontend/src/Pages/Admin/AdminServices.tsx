@@ -19,6 +19,8 @@ import {
 import { MdDelete, MdAdd, MdEdit } from 'react-icons/md';
 import api from '../../utils/axios';
 import Loading from '../../components/Loading/Loading';
+import toast from 'react-hot-toast';
+import ConfirmationModal from '../../components/ConfirmationModal';
 
 interface Service {
   _id: string;
@@ -42,6 +44,10 @@ const AdminServices = () => {
     desc: '',
     imageURL: '' 
   });
+
+  // Delete Confirmation State
+  const [deleteId, setDeleteId] = useState<string | null>(null);
+  const [showDeleteModal, setShowDeleteModal] = useState(false);
 
   const fetchServices = async () => {
     try {
@@ -74,16 +80,25 @@ const AdminServices = () => {
     fetchServices();
   }, []);
 
-  const handleDelete = async (id: string) => {
-    if (window.confirm("Delete this service?")) {
-      try {
-        setLoading(true);
-        await api.delete(`/services/${id}`);
-        fetchServices();
-      } catch (error) {
-        alert("Failed to delete service");
-        setLoading(false);
-      }
+  const handleDeleteClick = (id: string) => {
+    setDeleteId(id);
+    setShowDeleteModal(true);
+  };
+
+  const confirmDelete = async () => {
+    if (!deleteId) return;
+    
+    try {
+      setLoading(true);
+      await api.delete(`/services/${deleteId}`);
+      toast.success("Service deleted successfully");
+      fetchServices();
+    } catch (error) {
+      toast.error("Failed to delete service");
+      setLoading(false);
+    } finally {
+      setShowDeleteModal(false);
+      setDeleteId(null);
     }
   };
 
@@ -128,12 +143,13 @@ const AdminServices = () => {
         }
 
         if(response.data.success) {
+            toast.success(editId ? "Service updated successfully" : "Service added successfully");
             handleClose();
             fetchServices();
         }
     } catch (error) {
         console.error(error);
-        alert(editId ? "Failed to update service" : "Failed to add service");
+        toast.error(editId ? "Failed to update service" : "Failed to add service");
         setLoading(false);
     }
   };
@@ -188,7 +204,7 @@ const AdminServices = () => {
                 <TableCell>{service.desc.substring(0, 50)}...</TableCell>
                 <TableCell>
                   <IconButton color="primary" onClick={() => handleEdit(service)}><MdEdit /></IconButton>
-                  <IconButton color="error" onClick={() => handleDelete(service._id)}><MdDelete /></IconButton>
+                  <IconButton color="error" onClick={() => handleDeleteClick(service._id)}><MdDelete /></IconButton>
                 </TableCell>
               </TableRow>
             ))}
@@ -239,6 +255,14 @@ const AdminServices = () => {
             </Button>
         </DialogActions>
       </Dialog>
+
+      <ConfirmationModal
+        isOpen={showDeleteModal}
+        onClose={() => setShowDeleteModal(false)}
+        onConfirm={confirmDelete}
+        title="Delete Service"
+        message="Are you sure you want to delete this service? This action cannot be undone."
+      />
       </Box>
     </div>
   );

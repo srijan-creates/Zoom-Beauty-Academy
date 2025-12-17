@@ -48,7 +48,18 @@ async function enrollInCourse(req, res) {
             courseId
         });
 
-        await enrollment.save();
+        try {
+            await enrollment.save();
+        } catch (saveError) {
+            // Handle MongoDB duplicate key error
+            if (saveError.code === 11000) {
+                return res.status(400).json({
+                    success: false,
+                    message: "You are already enrolled in this course"
+                });
+            }
+            throw saveError;
+        }
 
         res.status(201).json({
             success: true,
@@ -89,17 +100,31 @@ async function getUserEnrollments(req, res) {
     }
 }
 
-// GET ALL ENROLLMENTS (Admin)
+// GET ALL ENROLLMENTS (Admin) - WITH PAGINATION
 async function getAllEnrollments(req, res) {
     try {
+        const page = parseInt(req.query.page) || 1;
+        const limit = parseInt(req.query.limit) || 10;
+        const skip = (page - 1) * limit;
+
         const enrollments = await Enrollment.find()
             .populate("userId", "name email phone")
             .populate("courseId", "title price")
-            .sort({ createdAt: -1 });
+            .sort({ createdAt: -1 })
+            .skip(skip)
+            .limit(limit);
+
+        const total = await Enrollment.countDocuments();
 
         res.status(200).json({
             success: true,
-            data: enrollments
+            data: enrollments,
+            pagination: {
+                page,
+                limit,
+                total,
+                totalPages: Math.ceil(total / limit)
+            }
         });
 
     } catch (error) {

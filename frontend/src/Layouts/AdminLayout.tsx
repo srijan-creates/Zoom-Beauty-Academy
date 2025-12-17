@@ -1,5 +1,7 @@
 import React, { useState } from 'react';
 import { Outlet, useNavigate, useLocation } from 'react-router-dom';
+import { useDispatch } from 'react-redux';
+import { logout } from '../redux/userSlice';
 import { 
   Box, 
   Drawer, 
@@ -31,7 +33,8 @@ import {
   MdCollections, 
   MdMiscellaneousServices, 
   MdLogout,
-  MdPeople
+  MdPeople,
+  MdAssignment
 } from 'react-icons/md';
 import theme from '../theme';
 
@@ -44,6 +47,7 @@ const menuItems = [
   { text: 'Blog', icon: <MdRssFeed size={24} />, path: '/admin/blog' },
   { text: 'Gallery', icon: <MdCollections size={24} />, path: '/admin/gallery' },
   { text: 'Bookings', icon: <MdBook size={24} />, path: '/admin/bookings' },
+  { text: 'Enrollments', icon: <MdAssignment size={24} />, path: '/admin/enrollments' },
   { text: 'Users', icon: <MdPeople size={24} />, path: '/admin/users' },
 ];
 
@@ -52,6 +56,7 @@ const AdminLayout: React.FC = () => {
   const [logoutDialogOpen, setLogoutDialogOpen] = useState(false);
   const navigate = useNavigate();
   const location = useLocation();
+  const dispatch = useDispatch();
 
   React.useEffect(() => {
     const token = localStorage.getItem('token');
@@ -75,9 +80,15 @@ const AdminLayout: React.FC = () => {
     setMobileOpen(!mobileOpen);
   };
 
+  // No need for separate auth check here as AdminRoute handles it, 
+  // but if we keep it, we should rely on Redux or just trust the wrapper.
+  // For now, removing the manual localStorage check in useEffect to avoid conflicts 
+  // is safer, OR we can just leave it as a fail-safe. 
+  // However, the MAIN fix is the logout function.
+
   const handleLogout = () => {
-    localStorage.removeItem('token');
-    localStorage.removeItem('user');
+    dispatch(logout()); // Dispatch Redux action
+    setLogoutDialogOpen(false);
     navigate('/login');
   };
 
