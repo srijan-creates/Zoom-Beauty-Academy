@@ -5,19 +5,9 @@ require("dotenv").config();
 
 const app = express();
 
-// Trust proxy (required for rate limiting behind proxies like Nginx/Load Balancers)
-app.set("trust proxy", 1);
-
-app.use(helmet());
-
 app.use(express.json());
 
-app.use(cors({
-    origin: process.env.FROTEND_URL,
-    credentials: true,
-    methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE'],
-    allowedHeaders: ['Content-Type', 'Authorization']
-}));
+app.use(cors());
 
 const PORT = process.env.PORT;
 
